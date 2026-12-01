@@ -1,0 +1,25 @@
+@model CampusCue.ViewModels.NotificationBellViewModel
+
+<div id="notificationWidget" class="dropdown" data-user-id="@Model.UserId"
+     data-recent-url="@Url.Action("Recent", "Notifications", new { area = "" })"
+     data-read-url="@Url.Action("MarkRead", "Notifications", new { area = "" })"
+     data-read-all-url="@Url.Action("MarkAllRead", "Notifications", new { area = "" })">
+    <button id="notificationBell" type="button" class="btn btn-sm btn-outline-secondary position-relative"
+            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+            aria-controls="notificationMenu" aria-label="Open notifications" title="Notifications">
+        <span aria-hidden="true">&#128276;</span>
+        <span id="notificationCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" hidden>0</span>
+        <span id="notificationStatus" class="visually-hidden" role="status">Notifications are loading</span>
+    </button>
+    <div id="notificationMenu" class="dropdown-menu dropdown-menu-end shadow border-0 p-0 mt-2"
+         aria-labelledby="notificationBell" style="width:min(360px, calc(100vw - 2rem))">
+        <div class="d-flex align-items-center justify-content-between px-3 py-3 border-bottom">
+            <strong>Notifications</strong>
+            <button id="markAllNotificationsRead" type="button" class="btn btn-sm btn-link text-decoration-none p-0">Mark all read</button>
+        </div>
+        <div id="notificationList" class="overflow-auto" style="max-height: min(60vh, 420px)"></div>
+        <div id="notificationEmpty" class="px-3 py-4 text-center text-secondary small">No notifications yet.</div>
+    </div>
+    <div class="d-none">@Html.AntiForgeryToken()</div>
+    <div id="notificationMessages" class="position-fixed top-0 end-0 p-3" style="z-index:1080" aria-live="polite"></div>
+</div>

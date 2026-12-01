@@ -1,16 +1,20 @@
 using CampusCue.Common;
 using CampusCue.Data.Repositories;
 using CampusCue.Models;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace CampusCue.Services;
 
 public class CategoryService : ICategoryService
 {
     private readonly ICategoryRepository _categories;
+    private readonly IMemoryCache _cache;
+    private const string ActiveCategoriesCacheKey = "categories:active";
 
-    public CategoryService(ICategoryRepository categories)
+    public CategoryService(ICategoryRepository categories, IMemoryCache cache)
     {
         _categories = categories;
+        _cache = cache;
     }
 
     public async Task<PagedResult<EventCategory>> SearchAsync(
@@ -41,6 +45,7 @@ public class CategoryService : ICategoryService
 
         category.IsActive = true;
         category.CategoryId = await _categories.CreateAsync(category, cancellationToken);
+        _cache.Remove(ActiveCategoriesCacheKey);
         return (true, string.Empty);
     }
 
@@ -60,9 +65,13 @@ public class CategoryService : ICategoryService
             return (false, "A category with this name already exists.");
         }
 
-        return await _categories.UpdateAsync(category, cancellationToken)
-            ? (true, string.Empty)
-            : (false, "Category not found.");
+        var updated = await _categories.UpdateAsync(category, cancellationToken);
+        if (updated)
+        {
+            _cache.Remove(ActiveCategoriesCacheKey);
+        }
+
+        return updated ? (true, string.Empty) : (false, "Category not found.");
     }
 
     public async Task<(bool Succeeded, string Error, bool DeactivatedInstead)> DeleteOrDeactivateAsync(
@@ -77,11 +86,19 @@ public class CategoryService : ICategoryService
 
         if (hasEvents)
         {
-            await _categories.SetActiveAsync(categoryId, false, cancellationToken);
+            var deactivated = await _categories.SetActiveAsync(categoryId, false, cancellationToken);
+            if (deactivated)
+            {
+                _cache.Remove(ActiveCategoriesCacheKey);
+            }
             return (true, "This category has existing events, so it was deactivated instead of deleted.", true);
         }
 
-        await _categories.DeleteAsync(categoryId, cancellationToken);
+        var deleted = await _categories.DeleteAsync(categoryId, cancellationToken);
+        if (deleted)
+        {
+            _cache.Remove(ActiveCategoriesCacheKey);
+        }
         return (true, string.Empty, false);
     }
 
@@ -93,5 +110,10 @@ public class CategoryService : ICategoryService
     }
 
     public async Task<IReadOnlyList<EventCategory>> GetActiveAsync(CancellationToken cancellationToken = default)
-        => await _categories.GetActiveAsync(cancellationToken);
+        => await _cache.GetOrCreateAsync(ActiveCategoriesCacheKey, async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);
+            entry.SlidingExpiration = TimeSpan.FromMinutes(3);
+            return await _categories.GetActiveAsync(cancellationToken);
+        }) ?? Array.Empty<EventCategory>();
 }

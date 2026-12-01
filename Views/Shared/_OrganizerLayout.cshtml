@@ -18,7 +18,7 @@
 <body>
     <nav class="navbar site-nav sticky-top"><div class="container-fluid px-lg-4 py-2">
         <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Organizer" asp-action="Index"><span class="brand-mark">CC</span><span class="brand-name">CampusCue</span><span class="badge rounded-pill badge-soft-orange ms-2 d-none d-sm-inline">ORGANIZER</span></a>
-        <div class="d-flex align-items-center gap-3"><a asp-controller="Home" asp-action="Index" class="small text-decoration-none text-secondary d-none d-sm-inline">Public home</a><span class="avatar">@avatar</span><div class="small d-none d-md-block"><div class="fw-semibold">@displayName</div><div class="text-secondary">Organizer</div></div><form method="post" asp-controller="Account" asp-action="Logout" class="m-0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-outline-secondary">Log out</button></form></div>
+        <div class="d-flex align-items-center gap-3"><a asp-area="" asp-controller="Home" asp-action="Index" class="small text-decoration-none text-secondary d-none d-sm-inline">Home</a>@await Component.InvokeAsync("NotificationBell")<a asp-area="" asp-controller="Account" asp-action="Profile" class="small text-decoration-none text-secondary">My account</a><span class="avatar">@avatar</span><div class="small d-none d-md-block"><div class="fw-semibold">@displayName</div><div class="text-secondary">Organizer</div></div><form method="post" asp-controller="Account" asp-action="Logout" class="m-0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-outline-secondary">Log out</button></form></div>
     </div></nav>
     <div class="d-lg-none bg-white border-bottom px-3 py-2"><div class="d-flex gap-2 overflow-auto">
         <a class="btn btn-sm btn-soft text-nowrap" asp-controller="Organizer" asp-action="Index">Overview</a><a class="btn btn-sm btn-outline-secondary text-nowrap" asp-controller="Organizer" asp-action="MyEvents">My events</a><a class="btn btn-sm btn-outline-secondary text-nowrap" asp-controller="Organizer" asp-action="CreateEvent">Create event</a><a class="btn btn-sm btn-outline-secondary text-nowrap" asp-controller="Organizer" asp-action="AttendanceReports">Reports</a>
@@ -41,7 +41,7 @@
             @RenderBody()
         </main>
     </div></div>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@9.0.0/dist/browser/signalr.min.js" crossorigin="anonymous"></script><script src="~/js/site.js" asp-append-version="true"></script><script src="~/js/notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

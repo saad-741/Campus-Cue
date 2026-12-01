@@ -1,0 +1,5 @@
+@model CampusCue.ViewModels.EventFormViewModel
+@{ ViewData["Title"] = "Create Event"; Layout = "~/Views/Shared/_OrganizerLayout.cshtml"; ViewBag.SidebarActive = "CreateEvent"; }
+<div class="mb-4"><a asp-action="MyEvents" class="text-decoration-none">← My events</a><h2 class="h3 mt-2">Create event</h2><p class="text-muted">New events start as drafts. You can review and publish them afterward.</p></div>
+<div class="card border-0 shadow-sm p-4"><form asp-action="CreateEvent" method="post"><div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div><partial name="_EventForm" model="Model"/><button class="btn btn-primary">Save draft</button></form></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

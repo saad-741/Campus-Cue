@@ -20,32 +20,34 @@
 <body>
     <nav class="navbar navbar-expand-lg site-nav sticky-top">
         <div class="container py-2">
-            <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index"><span class="brand-mark">CC</span><span class="brand-name">CampusCue</span></a>
+            <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index"><span class="brand-mark">CC</span><span class="brand-name">CampusCue</span></a>
             @if (isAuthPage)
             {
-                <a class="small text-decoration-none text-secondary" asp-controller="Home" asp-action="Index">← Back to home</a>
+                <a class="small text-decoration-none text-secondary" asp-area="" asp-controller="Home" asp-action="Index">← Back to home</a>
             }
             else
             {
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
                 <div class="collapse navbar-collapse" id="publicNav">
                     <div class="navbar-nav mx-auto gap-lg-3">
-                        <a class="nav-link @(controllerName == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
-                        <a class="nav-link @(controllerName == "Event" ? "active" : "")" asp-controller="Event" asp-action="Index">Discover events</a>
-                        <a class="nav-link" href="@Url.Action("Index", "Home")#how-it-works">How it works</a>
+                        <a class="nav-link @(controllerName == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        <a class="nav-link @(controllerName == "Event" ? "active" : "")" asp-area="" asp-controller="Event" asp-action="Index">Discover events</a>
+                        <a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })#how-it-works">How it works</a>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            @if (User.IsInRole("Admin")) { <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-success px-3">Dashboard</a> }
-                            else if (User.IsInRole("Organizer")) { <a asp-controller="Organizer" asp-action="Index" class="btn btn-outline-success px-3">Dashboard</a> }
-                            else if (User.IsInRole("Student")) { <a asp-controller="Student" asp-action="Index" class="btn btn-outline-success px-3">Dashboard</a> }
-                            <form method="post" asp-controller="Account" asp-action="Logout" class="m-0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-brand px-3">Log out</button></form>
+                            @await Component.InvokeAsync("NotificationBell")
+                            <a asp-area="" asp-controller="Account" asp-action="Profile" class="btn btn-outline-success px-3">My account</a>
+                            @if (User.IsInRole("Admin")) { <a asp-area="" asp-controller="Admin" asp-action="Index" class="btn btn-outline-success px-3">Dashboard</a> }
+                            else if (User.IsInRole("Organizer")) { <a asp-area="" asp-controller="Organizer" asp-action="Index" class="btn btn-outline-success px-3">Dashboard</a> }
+                            else if (User.IsInRole("Student")) { <a asp-area="" asp-controller="Student" asp-action="Index" class="btn btn-outline-success px-3">Dashboard</a> }
+                            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout" class="m-0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-brand px-3">Log out</button></form>
                         }
                         else
                         {
-                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success px-3">Log in</a>
-                            <a asp-controller="Account" asp-action="Register" class="btn btn-brand px-3">Join CampusCue <span aria-hidden="true">↗</span></a>
+                            <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-outline-success px-3">Log in</a>
+                            <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-brand px-3">Join CampusCue <span aria-hidden="true">↗</span></a>
                         }
                     </div>
                 </div>
@@ -68,16 +70,18 @@
     {
     <footer class="footer py-4 bg-white">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <a class="d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Index"><span class="brand-mark">CC</span><span class="brand-name">CampusCue</span></a>
+            <a class="d-flex align-items-center gap-2 text-decoration-none" asp-area="" asp-controller="Home" asp-action="Index"><span class="brand-mark">CC</span><span class="brand-name">CampusCue</span></a>
             <span class="small align-self-center">A little more life between lectures.</span>
-            <a class="small align-self-center text-decoration-none" asp-controller="Event" asp-action="Index">Explore campus events</a>
+            <a class="small align-self-center text-decoration-none" asp-area="" asp-controller="Event" asp-action="Index">Explore campus events</a>
         </div>
     </footer>
     }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@9.0.0/dist/browser/signalr.min.js" crossorigin="anonymous"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

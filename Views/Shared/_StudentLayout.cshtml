@@ -20,7 +20,7 @@
         <div class="container-fluid px-lg-4 py-2">
             <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Student" asp-action="Index"><span class="brand-mark">CC</span><span class="brand-name">CampusCue</span><span class="badge rounded-pill badge-soft-green ms-2 d-none d-sm-inline">STUDENT</span></a>
             <div class="d-flex align-items-center gap-3">
-                <a asp-controller="Home" asp-action="Index" class="small text-decoration-none text-secondary d-none d-sm-inline">Public home</a><span class="avatar">@avatar</span>
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="small text-decoration-none text-secondary d-none d-sm-inline">Public home</a>@await Component.InvokeAsync("NotificationBell")<a asp-area="" asp-controller="Account" asp-action="Profile" class="small text-decoration-none text-secondary d-none d-md-inline">My account</a><span class="avatar">@avatar</span>
                 <div class="small d-none d-md-block"><div class="fw-semibold">@displayName</div><div class="text-secondary">Student</div></div>
                 <form method="post" asp-controller="Account" asp-action="Logout" class="m-0">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-secondary" type="submit">Log out</button></form>
             </div>
@@ -49,7 +49,7 @@
             @RenderBody()
         </main>
     </div></div>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@9.0.0/dist/browser/signalr.min.js" crossorigin="anonymous"></script><script src="~/js/site.js" asp-append-version="true"></script><script src="~/js/notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

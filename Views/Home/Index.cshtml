@@ -1,0 +1,66 @@
+@model CampusCue.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Campus life, in the know";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var feature = Model.FeaturedEvents.FirstOrDefault();
+    var coverStyles = new[] { "", "orange", "blue", "purple" };
+    var coverIcons = new[] { "✦", "◎", "⌘", "♫" };
+}
+
+<section class="hero py-5 py-lg-0">
+    <div class="container"><div class="row align-items-center g-4 py-lg-5" style="min-height:610px">
+        <div class="col-lg-6 py-4">
+            <div class="eyebrow mb-3">Your campus. Your next big thing.</div>
+            <h1>Find your people.<br />Make your next move.</h1>
+            <p class="lead mt-4">Discover workshops, talks, competitions, and campus moments worth showing up for—all in one place.</p>
+            <div class="d-flex flex-wrap gap-3 mt-4">
+                <a asp-controller="Event" asp-action="Index" class="btn btn-brand btn-lg px-4">Explore events <span aria-hidden="true">→</span></a>
+                @if (User.Identity?.IsAuthenticated != true) { <a asp-controller="Account" asp-action="Register" class="btn btn-outline-dark btn-lg px-4">Create a student account</a> }
+            </div>
+            <div class="d-flex align-items-center gap-3 mt-5"><div class="d-flex"><span class="avatar border border-2 border-white">C</span><span class="avatar border border-2 border-white" style="margin-left:-10px;background:#f2dfcf">U</span><span class="avatar border border-2 border-white" style="margin-left:-10px;background:#dce8ed">+</span></div><div class="small text-secondary"><strong class="text-dark">Campus starts here.</strong><br />Find something worth looking forward to.</div></div>
+        </div>
+        <div class="col-lg-6"><div class="hero-art">
+            <div class="art-note art-main p-4">
+                <div class="d-flex justify-content-between align-items-center"><span class="category-chip">@(feature?.CategoryName ?? "THIS WEEK ON CAMPUS")</span><span class="text-secondary small">@(feature is null ? "Discover what's next" : feature.EventDate.ToString("MMM d") + " · " + feature.StartTime.ToString("h:mm tt"))</span></div>
+                <h3 class="mt-3 mb-1 fw-bold">@(feature?.Title ?? "Your next campus story starts here")</h3>
+                <div class="event-meta">@(feature is null ? "Find workshops, ideas, and new connections." : feature.Venue)</div>
+                <div class="d-flex justify-content-between align-items-center mt-4"><div class="d-flex align-items-center gap-2"><span class="avatar">CC</span><span class="small fw-semibold">CampusCue community</span></div><a asp-controller="Event" asp-action="Index" class="btn btn-sm btn-brand rounded-pill px-3">Save a seat</a></div>
+            </div>
+            <span class="event-orb" aria-hidden="true">✳</span><div class="stat-pill"><span class="fw-bold">@Model.FeaturedEvents.Count events</span><span class="text-secondary small"> · happening soon</span></div>
+        </div></div>
+    </div></div>
+</section>
+
+<section class="py-4 bg-white border-bottom"><div class="container"><div class="row g-3 text-center">
+    <div class="col-4"><div class="fw-bold fs-4">One place</div><div class="small text-secondary">for campus events</div></div>
+    <div class="col-4 border-start border-end"><div class="fw-bold fs-4">Your interests</div><div class="small text-secondary">meet your community</div></div>
+    <div class="col-4"><div class="fw-bold fs-4">Zero hassle</div><div class="small text-secondary">to find your next event</div></div>
+</div></div></section>
+
+<section class="section-pad" id="events"><div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="eyebrow mb-2">Make a plan</div><h2 class="section-title mb-2">A few good places to start</h2><p class="text-secondary mb-0">A taste of what's happening around campus.</p></div><a asp-controller="Event" asp-action="Index" class="btn btn-outline-success">Browse all events <span aria-hidden="true">→</span></a></div>
+    @if (!Model.FeaturedEvents.Any())
+    {
+        <div class="surface p-5 text-center"><div class="feature-icon mx-auto mb-3">✦</div><h3 class="h5 fw-bold">New events are on the way</h3><p class="text-secondary mb-0">Check back soon to see what's happening around campus.</p></div>
+    }
+    else
+    {
+        <div class="row g-4">
+        @for (var i = 0; i < Model.FeaturedEvents.Count; i++)
+        {
+            var ev = Model.FeaturedEvents[i];
+            <div class="col-md-6 col-lg-3"><article class="event-card">
+                <div class="event-cover @coverStyles[i % coverStyles.Length]"><span class="cover-icon">@coverIcons[i % coverIcons.Length]</span></div>
+                <div class="p-3"><span class="category-chip">@ev.CategoryName</span><h3 class="h5 fw-bold mt-3 mb-2">@ev.Title</h3><div class="event-meta mb-2">@ev.EventDate.ToString("ddd, MMM d") · @ev.StartTime.ToString("h:mm tt")</div><div class="event-meta mb-3">📍 @ev.Venue</div><div class="d-flex justify-content-between small text-secondary mb-2"><span>@ev.AvailableSeats seats left</span><span>@ev.ActiveRegistrations/@ev.Capacity</span></div><a asp-controller="Event" asp-action="Details" asp-route-id="@ev.EventId" class="btn btn-sm btn-soft w-100">View event</a></div>
+            </article></div>
+        }
+        </div>
+    }
+</div></section>
+
+<section class="section-pad bg-white" id="how-it-works"><div class="container">
+    <div class="row align-items-end mb-5"><div class="col-lg-7"><div class="eyebrow mb-2">Less scrolling, more doing</div><h2 class="section-title mb-0">Your next campus story is three steps away.</h2></div><div class="col-lg-5 mt-3 mt-lg-0 text-secondary">Discover what's happening, reserve your spot, and show up ready to be part of it.</div></div>
+    <div class="row g-4"><div class="col-md-4"><div class="feature-icon mb-3">01</div><h3 class="h5 fw-bold">Find your thing</h3><p class="text-secondary mb-0">Browse campus events by category, date, or keyword.</p></div><div class="col-md-4"><div class="feature-icon mb-3">02</div><h3 class="h5 fw-bold">Make it yours</h3><p class="text-secondary mb-0">Register for a place and keep your plans together.</p></div><div class="col-md-4"><div class="feature-icon mb-3">03</div><h3 class="h5 fw-bold">Be there</h3><p class="text-secondary mb-0">Meet people, learn something, and make campus yours.</p></div></div>
+</div></section>
+
+<section class="pb-5"><div class="container"><div class="cta-band p-4 p-md-5"><div class="row align-items-center position-relative" style="z-index:1"><div class="col-lg-8"><div class="eyebrow text-white-50 mb-2">Ready when you are</div><h2 class="section-title text-white mb-2">There’s more to campus than class.</h2><p class="text-white-50 mb-lg-0">Find your next workshop, new idea, or favorite campus memory.</p></div><div class="col-lg-4 text-lg-end mt-4 mt-lg-0"><a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-4" style="color:var(--green-dark)">Join CampusCue <span aria-hidden="true">→</span></a></div></div></div></div></section>

@@ -1,0 +1,11 @@
+@model CampusCue.ViewModels.EventDetailsViewModel
+
+
+@{ ViewData["Title"] = Model.Event.Title; Layout = "~/Views/Shared/_StudentLayout.cshtml"; }
+
+
+<div class="mb-4"><a asp-action="BrowseEvents" class="text-decoration-none">← Browse events</a></div><div class="card border-0 shadow-sm"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="badge text-bg-primary">@Model.Event.Category?.Name</span><span class="badge text-bg-success">@Model.Event.Status</span></div><h2 class="h2 mt-3">@Model.Event.Title</h2><p class="text-muted">@Model.Event.EventDate.ToString("dddd, MMMM d, yyyy") · @Model.Event.StartTime.ToString("h:mm tt") – @Model.Event.EndTime.ToString("h:mm tt")</p><p class="text-muted">📍 @Model.Event.Venue</p><p class="lh-lg">@Model.Event.Description</p><div class="row g-3 my-3"><div class="col-md-4"><div class="small text-muted">Organizer</div><strong>@Model.Event.Organizer?.FullName</strong></div><div class="col-md-4"><div class="small text-muted">Seats available</div><strong>@Model.AvailableSeats / @Model.Event.Capacity</strong></div><div class="col-md-4"><div class="small text-muted">Registration deadline</div><strong>@Model.Event.RegistrationDeadline.ToString("MMM d, yyyy h:mm tt")</strong></div></div>
+<div id="registration-feedback" role="status" aria-live="polite">
+@if (Model.MyRegistrationStatus == CampusCue.Models.Enums.RegistrationStatus.Registered) { <div class="alert alert-success">You are registered. Attendance: @(Model.MyAttendanceStatus?.ToString() ?? "NotMarked").</div> } else if (Model.MyRegistrationStatus == CampusCue.Models.Enums.RegistrationStatus.Cancelled) { <div class="alert alert-secondary">Your earlier registration was cancelled. You can register again if a place is available.</div> }
+</div>
+@if (Model.CanRegister) { <form asp-action="Register" asp-route-id="@Model.Event.EventId" method="post" data-ajax-action="register">@Html.AntiForgeryToken()<button class="btn btn-primary" type="submit">Register for this event</button></form> } else if (!string.IsNullOrWhiteSpace(Model.RegisterBlockReason)) { <div class="alert alert-warning mb-0">@Model.RegisterBlockReason</div> }</div></div>

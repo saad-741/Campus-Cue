@@ -1,0 +1,5 @@
+@model CampusCue.ViewModels.EventFormViewModel
+@{ ViewData["Title"] = "Edit Event"; Layout = "~/Views/Shared/_OrganizerLayout.cshtml"; }
+<div class="mb-4"><a asp-action="EventDetails" asp-route-id="@Model.EventId" class="text-decoration-none">← Event details</a><h2 class="h3 mt-2">Edit event</h2></div>
+<div class="card border-0 shadow-sm p-4"><form asp-action="EditEvent" asp-route-id="@Model.EventId" method="post"><input asp-for="EventId" type="hidden"/><div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div><partial name="_EventForm" model="Model"/><button class="btn btn-primary">Save changes</button></form></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

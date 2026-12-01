@@ -1,0 +1,31 @@
+@model CampusCue.ViewModels.OrganizerDashboardViewModel
+@{
+    ViewData["Title"] = "Organizer home";
+    Layout = "~/Views/Shared/_OrganizerLayout.cshtml";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="eyebrow mb-2">Your event workspace</div><h1 class="h2 fw-bold mb-1" style="letter-spacing:-.05em">Bring your campus ideas to life.</h1><p class="text-secondary mb-0">Keep an eye on registrations, events, and attendance.</p></div><a asp-action="CreateEvent" class="btn btn-brand px-3">＋ Create an event</a></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg"><div class="metric-card"><span class="metric-icon">▣</span><div class="metric-value mt-3">@Model.TotalEvents</div><div class="metric-label">My events</div></div></div>
+    <div class="col-6 col-lg"><div class="metric-card"><span class="metric-icon">◷</span><div class="metric-value mt-3">@Model.UpcomingEvents</div><div class="metric-label">Upcoming</div></div></div>
+    <div class="col-6 col-lg"><div class="metric-card"><span class="metric-icon">↗</span><div class="metric-value mt-3">@Model.PublishedEvents</div><div class="metric-label">Published</div></div></div>
+    <div class="col-6 col-lg"><div class="metric-card"><span class="metric-icon">♙</span><div class="metric-value mt-3">@Model.ActiveRegistrations</div><div class="metric-label">Registrations</div></div></div>
+    <div class="col-6 col-lg"><div class="metric-card"><span class="metric-icon">✓</span><div class="metric-value mt-3">@Model.CompletedEvents</div><div class="metric-label">Completed</div></div></div>
+</div>
+
+<div class="row g-4">
+    <section class="col-xl-7"><div class="surface h-100">
+        <div class="p-3 p-md-4 border-bottom d-flex justify-content-between align-items-center"><div><h2 class="h5 fw-bold mb-1">Attendance at a glance</h2><div class="small text-secondary">A quick look across your events</div></div><a asp-action="AttendanceReports" class="small text-decoration-none">View reports →</a></div>
+        <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Event</th><th>Present</th><th>Absent</th><th>Not marked</th></tr></thead><tbody>
+            @if (!Model.AttendanceByEvent.Any()) { <tr><td colspan="4" class="text-center text-secondary py-5">Create an event to see attendance reports.</td></tr> }
+            @foreach (var row in Model.AttendanceByEvent) { <tr><td><a asp-action="Attendance" asp-route-id="@row.EventId" class="fw-semibold text-decoration-none">@row.Title</a></td><td><span class="badge rounded-pill badge-soft-green">@row.Present</span></td><td>@row.Absent</td><td>@row.NotMarked</td></tr> }
+        </tbody></table></div>
+        <div class="p-3 border-top"><a asp-action="MyEvents" class="btn btn-sm btn-outline-secondary">Manage my events</a></div>
+    </div></section>
+    <section class="col-xl-5"><div class="surface h-100">
+        <div class="p-3 p-md-4 border-bottom"><h2 class="h5 fw-bold mb-1">Recent registrations</h2><div class="small text-secondary">Students joining your events</div></div>
+        @if (!Model.RecentRegistrations.Any()) { <div class="p-4 text-secondary">New registrations will appear here.</div> }
+        else { <div class="list-group list-group-flush">@foreach (var row in Model.RecentRegistrations) { <div class="list-group-item px-3 py-3"><div class="d-flex align-items-center gap-3"><span class="avatar">@row.StudentName[..1].ToUpperInvariant()</span><div class="flex-grow-1"><div class="fw-semibold">@row.StudentName</div><div class="small text-secondary">@row.EventTitle</div></div><span class="small text-secondary text-nowrap">@row.RegistrationDate.ToLocalTime().ToString("MMM d")</span></div></div> }</div> }
+    </div></section>
+</div>

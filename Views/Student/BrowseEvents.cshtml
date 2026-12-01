@@ -1,0 +1,13 @@
+@model CampusCue.ViewModels.EventListViewModel
+@{ ViewData["Title"] = "Browse Events"; Layout = "~/Views/Shared/_StudentLayout.cshtml"; ViewBag.SidebarActive = "Browse"; ViewData["DetailsAction"] = "EventDetails"; }
+<div class="mb-4"><h2 class="h3 mb-1">Browse events</h2><p class="text-muted mb-0">Search public events and register for a place.</p></div>
+<form id="event-search-form" asp-action="BrowseEvents" method="get" class="card border-0 shadow-sm p-3 mb-3" data-ajax-event-search>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5"><label for="search" class="form-label">Search</label><input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Title, description, or venue" /></div>
+        <div class="col-md-3"><label for="categoryId" class="form-label">Category</label><select id="categoryId" name="categoryId" class="form-select"><option value="">All categories</option>@foreach (var cat in Model.Categories) { <option value="@cat.CategoryId" selected="@(Model.CategoryId == cat.CategoryId)">@cat.Name</option> }</select></div>
+        <div class="col-md-2"><div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="upcomingOnly" name="upcomingOnly" value="true" checked="@(Model.UpcomingOnly ? "checked" : null)" /><label class="form-check-label" for="upcomingOnly">Upcoming only</label></div></div>
+        <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary" type="submit">Search</button><a asp-action="BrowseEvents" asp-route-clearFilters="true" class="btn btn-outline-secondary" data-ajax-clear>Clear</a></div>
+    </div>
+</form>
+<div class="small text-muted mb-3" data-ajax-status role="status" aria-live="polite">Results update as you search.</div>
+<div id="event-results" aria-live="polite"><partial name="_EventResults" model="Model" /></div>
